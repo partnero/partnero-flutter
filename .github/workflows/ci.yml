@@ -57,14 +57,22 @@ jobs:
       matrix:
         dependencies: [swift-package-manager, cocoapods]
     steps:
+      # Xcode only accepts the example app's local override of the plugin package when the
+      # plugin directory has the same name as the plugin.
       - uses: actions/checkout@v4
+        with:
+          path: partnero
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+      # Without Swift Package Manager, Flutter removes the FlutterFramework package that the
+      # plugin's local override depends on, so remove the override too, as in a CocoaPods app.
       - name: Use CocoaPods
         if: matrix.dependencies == 'cocoapods'
-        run: flutter config --no-enable-swift-package-manager
+        run: |
+          flutter config --no-enable-swift-package-manager
+          sed -i '' '/78DABEA22ED26510000E7860/d' partnero/example/ios/Runner.xcodeproj/project.pbxproj
       - name: Build the example app
-        working-directory: example
+        working-directory: partnero/example
         run: flutter build ios --simulator --debug

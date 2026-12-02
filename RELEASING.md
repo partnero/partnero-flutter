@@ -30,6 +30,8 @@ Releases go to pub.dev as [`partnero`](https://pub.dev/packages/partnero). Pushi
 
 ## Development
 
+Clone the repository into a directory named `partnero`. With Swift Package Manager, Xcode can't resolve the example app's dependencies if the plugin directory has a different name.
+
 The Dart API is in `lib/src/partnero.dart`. The platform interface is defined in `pigeon/messages.dart`; after changing it, regenerate the Dart, Kotlin and Swift code:
 
 ```bash
