@@ -1,0 +1,37 @@
+name: partnero
+description: "Attribute Flutter app users to Partnero partners with referral codes, app links and Google Play install referrers."
+version: 0.1.0
+homepage: https://www.partnero.com
+repository: https://github.com/partnero/partnero-flutter
+issue_tracker: https://github.com/partnero/partnero-flutter/issues
+documentation: https://docs.partnero.com/sdks/flutter
+topics:
+  - referral
+  - affiliate
+  - attribution
+  - deep-linking
+  - revenuecat
+
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  meta: ^1.18.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  pigeon: 29.2.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.partnero.flutter
+        pluginClass: PartneroPlugin
+      ios:
+        pluginClass: PartneroPlugin

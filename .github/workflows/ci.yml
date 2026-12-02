@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Check formatting
+        run: dart format --set-exit-if-changed lib/partnero.dart lib/src/partnero.dart lib/src/partnero_exception.dart test example/lib example/test pigeon
+      - run: flutter analyze
+      - run: flutter test
+      - name: Check the Pigeon output is up to date
+        run: |
+          dart run pigeon --input pigeon/messages.dart
+          git diff --exit-code -- lib/src/messages.g.dart android/src/main/kotlin ios/partnero/Sources/partnero/Messages.g.swift
+      - name: Check the vendored Swift SDK
+        run: scripts/sync-swift-sdk.sh --check
+      - run: flutter pub publish --dry-run
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build the example app
+        working-directory: example
+        run: flutter build apk --debug
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        dependencies: [swift-package-manager, cocoapods]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Use CocoaPods
+        if: matrix.dependencies == 'cocoapods'
+        run: flutter config --no-enable-swift-package-manager
+      - name: Build the example app
+        working-directory: example
+        run: flutter build ios --simulator --debug
